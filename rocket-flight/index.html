@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091516">
+  <meta name="description" content="苍穹一号：亲手点火、穿越大气、分级入轨。在真实物理驱动的三维世界中，完成你的第一次轨道飞行。">
+  <title>苍穹 · 轨道飞行计划</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1b1b'/%3E%3Cpath d='M32 8c-9 9-12 20-10 33h20C44 28 41 17 32 8ZM21 29l-8 16 10-4M43 29l8 16-10-4M27 46l5 12 5-12' fill='%237cffb2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <main id="viewport" aria-label="三维火箭飞行场景"></main>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <div id="loading" role="status">
+    <div class="loading-orbit"><span></span></div>
+    <strong>正在建立地面连接</strong>
+    <span id="loading-detail">准备三维世界与飞行系统…</span>
+  </div>
+
+  <div id="hud">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="苍穹，轨道飞行计划首页">
+        <svg viewBox="0 0 44 44" class="brand-mark" aria-hidden="true"><ellipse cx="22" cy="22" rx="20" ry="8" transform="rotate(-42 22 22)"/><path d="M22 5 12 30l10-5 10 5Z"/><path d="M22 32v7"/></svg>
+        <div><span class="brand-name">苍穹<span class="brand-dot">.</span></span><span class="brand-sub">轨道飞行计划</span></div>
+      </a>
+      <div class="mission-clock"><div class="tiny-label">任务时间</div><div id="mission-time">T − 00:03</div></div>
+      <div class="header-actions">
+        <span class="connection"><i></i><span id="connection-label">地面连接正常</span></span>
+        <button class="icon-button" id="mute-button" data-action="mute" aria-label="切换静音" title="声音 · M"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-6 4H2v6h3l6 4ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg><span class="mute-slash"></span></button>
+        <button class="icon-button" data-action="help" aria-label="打开操作指南" title="操作指南 · H"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3v1"/></svg></button>
+      </div>
+    </header>
+
+    <div class="mission-strip" aria-label="任务进度">
+      <span class="step current" data-step="0"><i>01</i>点火起飞</span><b></b>
+      <span class="step" data-step="1"><i>02</i>穿越大气</span><b></b>
+      <span class="step" data-step="2"><i>03</i>两级分离</span><b></b>
+      <span class="step" data-step="3"><i>04</i>轨道注入</span>
+    </div>
+
+    <section class="panel telemetry" aria-label="飞行遥测">
+      <div class="panel-heading"><span>飞行遥测</span><span class="live-tag"><i></i>实时</span></div>
+      <div class="primary-reading"><span class="tiny-label">海拔高度</span><div><strong id="altitude">0.006</strong><span>km</span></div></div>
+      <div class="secondary-reading"><span>飞行速度</span><div><strong id="velocity">0</strong><span>m/s</span></div></div>
+      <div class="telemetry-rule"></div>
+      <div class="metric-row"><span>马赫数</span><strong id="mach">0.00 <small>Ma</small></strong></div>
+      <div class="metric-row"><span>垂直速度 <em>↑</em></span><strong id="vertical-speed">0 <small>m/s</small></strong></div>
+      <div class="metric-row"><span>水平速度 <em>→</em></span><strong id="horizontal-speed">0 <small>m/s</small></strong></div>
+      <div class="stage-status"><span class="status-dot"></span><span id="phase-label">一级火箭 · 待命</span><span id="stage-number">01 / 02</span></div>
+    </section>
+
+    <section class="panel orbital" aria-label="轨道预测">
+      <div class="panel-heading"><span>轨道预测</span><span class="target-badge">目标 90 km</span></div>
+      <svg class="orbit-chart" viewBox="0 0 240 145" role="img" aria-label="行星与预测轨道示意图">
+        <defs><radialGradient id="planet-gradient"><stop stop-color="#49646a"/><stop offset="1" stop-color="#1c363b"/></radialGradient></defs>
+        <path d="M18 72h204M120 8v130" class="orbit-cross"/>
+        <ellipse cx="120" cy="73" rx="100" ry="50" class="orbit-reference"/>
+        <ellipse id="orbit-path" cx="120" cy="73" rx="85" ry="37" class="orbit-path" transform="rotate(-23 120 73)"/>
+        <circle cx="120" cy="73" r="28" fill="url(#planet-gradient)" stroke="#779d9c" stroke-width=".7"/>
+        <path d="m102 55 12 1 5 8-6 4 2 12-7 10-8-5-4-15m35-21-2 9 9 4 3 11-7 5 4 12" class="planet-continent"/>
+        <circle id="orbit-dot" cx="189" cy="40" r="3"/>
+        <text x="14" y="139">预测轨迹</text><text x="180" y="139">示意图</text>
+      </svg>
+      <div class="orbit-values"><div><span>远地点</span><strong id="apoapsis">—<small> km</small></strong></div><div><span>近地点</span><strong id="periapsis">—<small> km</small></strong></div></div>
+      <div class="orbit-goal"><span>入轨进度</span><span id="orbit-progress-text">等待起飞</span><div><i id="orbit-progress"></i></div></div>
+    </section>
+
+    <div class="scene-caption" id="scene-caption"><span class="caption-line"></span><div><strong>苍穹一号</strong><span>两级运载火箭 · 52 米</span></div></div>
+    <div class="scene-coordinates" id="scene-coordinates"><span>东海航天发射场</span><span>发射工位 01 <i>／</i> 地面高度 6 m</span></div>
+
+    <section id="launch-card" class="launch-card">
+      <div class="eyebrow"><span></span>第 001 次轨道任务<span></span></div>
+      <h1>下一站，<span>引力之外。</span></h1>
+      <p>从一束火焰开始，把你的航迹留在星球之上。</p>
+      <div class="flight-modes" aria-label="驾驶模式">
+        <button id="manual-mode" class="mode-button active" data-mode="manual" aria-pressed="true">手动驾驶</button>
+        <button id="assisted-mode" class="mode-button" data-mode="assist" aria-pressed="false">辅助领航<span>推荐初次体验</span></button>
+      </div>
+      <button id="launch-button" class="launch-button" data-action="ignite" disabled><span class="launch-symbol">↑</span><span id="launch-label">系统自检中</span><kbd>B</kbd></button>
+      <div class="launch-footnote"><span id="ready-indicator" class="status-dot"></span><span id="ready-label">飞行系统自检</span><span class="footnote-divider"></span><span>建议佩戴耳机</span></div>
+    </section>
+
+    <section class="panel propulsion" aria-label="推进系统">
+      <div class="panel-heading"><span>推进系统</span><span id="engine-status">引擎待命</span></div>
+      <div class="throttle-head"><span>发动机油门</span><strong id="throttle">100<small>%</small></strong></div>
+      <div class="throttle-track"><i id="throttle-bar"></i><div class="track-ticks"></div></div>
+      <div class="throttle-scale"><span>0</span><span>50</span><span>100</span></div>
+      <div class="fuel-row"><span><i id="fuel1-indicator"></i>一级燃料</span><div class="fuel-track"><i id="fuel1-bar"></i></div><strong id="fuel1">100%</strong></div>
+      <div class="fuel-row"><span><i id="fuel2-indicator"></i>二级燃料</span><div class="fuel-track"><i id="fuel2-bar"></i></div><strong id="fuel2">100%</strong></div>
+      <div class="panel-foot"><span><kbd>W</kbd><kbd>S</kbd> 调节</span><span><kbd>Z</kbd> 全开 <kbd>X</kbd> 关闭</span></div>
+    </section>
+
+    <section class="panel flight-status" id="pressure-panel" aria-label="飞行状态">
+      <div class="panel-heading"><span>飞行环境</span><span id="q-status" class="safe-label">结构安全</span></div>
+      <div class="pressure-reading"><div><span>动压</span><strong id="pressure">0.00<small> kPa</small></strong></div><svg viewBox="0 0 100 64" aria-hidden="true"><path d="M9 55a41 41 0 0 1 82 0" class="gauge-track"/><path id="q-gauge" d="M9 55a41 41 0 0 1 82 0" class="gauge-value" pathLength="100"/><text x="8" y="63">0</text><text x="81" y="63">60</text><path id="q-needle" d="M50 55 16 45"/></svg></div>
+      <div class="metric-row"><span>时间倍率</span><button id="time-button" data-action="time">1× <kbd>T</kbd></button></div>
+      <div class="metric-row"><span>当前镜头</span><button id="camera-button" data-action="camera">追逐镜头 <kbd>C</kbd></button></div>
+      <div class="panel-foot"><span id="fps">渲染器就绪</span><span id="particle-count">粒子 0 / 3900</span></div>
+    </section>
+
+    <div id="flight-guidance" class="flight-guidance" hidden>
+      <div class="guidance-badge" id="guidance-badge">飞行指引</div><strong id="guidance-title">保持垂直爬升</strong><p id="guidance-text">点火程序运行中，油门锁定。</p>
+    </div>
+    <div id="attitude-panel" class="attitude-panel" hidden>
+      <div class="attitude-ball"><div id="attitude-horizon"><span></span><i></i><span></span></div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 50h18l5 5h14l5-5h18M50 10v9M13 33l6 3m62 0 6-3M28 14l4 6m36 0 4-6"/></svg><strong id="pitch-reading">0°</strong></div>
+      <div class="attitude-copy"><span>相对天顶倾角</span><strong id="pitch-target">建议 0°</strong><button data-action="assist" id="assist-button">辅助领航：关闭 <kbd>G</kbd></button></div>
+    </div>
+
+    <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div id="warning" class="warning" role="alert" hidden><span>△</span><div><strong>结构载荷超限</strong><span id="warning-detail">立即按 S 降低油门</span></div></div>
+
+    <nav class="command-dock" aria-label="快捷操作">
+      <div class="dock-status"><i class="status-dot"></i><span id="dock-status">等待发射许可</span></div>
+      <div class="dock-commands"><button data-action="stage"><kbd>空格</kbd><span>分级</span></button><button data-action="camera"><kbd>C</kbd><span>镜头</span></button><button data-action="time"><kbd>T</kbd><span>时间</span></button><span class="dock-divider"></span><button data-action="reset"><kbd>R</kbd><span>重来</span></button><button data-action="help"><kbd>H</kbd><span>操作指南</span></button></div>
+      <span class="dock-note">每一次仰望，都可以成为一次出发。</span>
+    </nav>
+  </div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <button class="dialog-close" data-action="close" aria-label="关闭操作指南">×</button>
+    <div class="eyebrow">飞行手册 ／ 01</div><h2 id="help-title">你的第一次轨道飞行</h2>
+    <p class="dialog-intro">高度只是开始。逐渐把推力转向水平方向，让近地点达到 <b>90 km</b>，就能留在星球上空。</p>
+    <div class="help-tips"><div><b>01</b><strong>向上，然后向前</strong><p>起飞后按住 ↓ 开始转弯，松键稳定姿态。跟随屏幕推荐倾角。</p></div><div><b>02</b><strong>照看你的火箭</strong><p>动压接近 35 kPa 时用 S 收油门。红区持续 3 秒将结构解体。</p></div><div><b>03</b><strong>把速度留给轨道</strong><p>一级自动分离。进入太空后逐渐接近水平，建立约 2000 m/s 的水平速度。</p></div></div>
+    <div class="key-grid">
+      <div><kbd>B</kbd><span>点火，仅待命时可用</span></div><div><kbd>空格</kbd><span>手动分级／下一级点火</span></div>
+      <div><kbd>W / S</kbd><span>增加／减少油门</span></div><div><kbd>Shift + W/S</kbd><span>微调油门（15% 速率）</span></div>
+      <div><kbd>Z / X</kbd><span>油门全开／关闭</span></div><div><kbd>↑ / ↓</kbd><span>俯仰（低头／抬头）</span></div>
+      <div><kbd>← / →</kbd><span>左右偏航</span></div><div><kbd>Q / E · A / D</kbd><span>左右滚转</span></div>
+      <div><kbd>C</kbd><span>追逐 → 地面 → 自由环绕</span></div><div><kbd>T</kbd><span>时间倍率 1×／2×／5×</span></div>
+      <div><kbd>M</kbd><span>静音开关</span></div><div><kbd>H / Esc</kbd><span>打开／关闭飞行手册</span></div>
+      <div><kbd>R</kbd><span>重置整个任务</span></div><div><kbd>G</kbd><span>切换辅助领航</span></div>
+    </div>
+    <p class="help-note">↓ 在初始姿态下使箭体向东倾斜；“倾角”以天顶为 0°、水平为 90°。辅助领航通过同样的油门与角加速度驾驶，按任意飞行控制键即可接管。自由环绕可用鼠标拖动、滚轮缩放。打开手册时任务暂停。</p>
+    <button class="dialog-primary" data-action="close">明白了，回到任务 <span>↗</span></button>
+  </dialog>
+
+  <section id="result-panel" class="result-panel" aria-labelledby="result-title" hidden>
+    <button class="dialog-close" data-action="dismiss-result" aria-label="收起结算面板">×</button>
+    <div class="result-emblem" id="result-emblem">✦</div><div class="eyebrow" id="result-eyebrow">任务档案 ／ 001</div>
+    <h2 id="result-title">欢迎来到轨道。</h2><p id="result-description">你的航迹，已经环绕这颗星球。</p>
+    <div class="result-stars" id="result-stars" aria-label="星级评价">★★☆</div>
+    <div class="result-stats"><div><span>任务用时</span><strong id="result-time">00:00</strong></div><div><span>Δv 用量</span><strong id="result-dv">0 <small>m/s</small></strong></div><div><span>剩余燃料</span><strong id="result-fuel">0<small>%</small></strong></div></div>
+    <div class="result-orbit" id="result-orbit"></div>
+    <button class="dialog-primary" data-action="dismiss-result" id="observe-button">继续环绕观察 <span>↗</span></button>
+    <button class="result-retry" data-action="reset">重新出发 <kbd>R</kbd></button>
+  </section>
+  <div id="mobile-note">本任务需要桌面键盘操作。请在电脑浏览器中开启飞行。</div>
+  <noscript>需要启用 JavaScript 才能运行三维飞行模拟。</noscript>
+  <script type="module">
+    import('./js/main.js').catch((error) => {
+      document.querySelector('#loading').classList.add('load-error');
+      document.querySelector('#loading strong').textContent = '飞行系统暂未连接';
+      document.querySelector('#loading-detail').textContent = location.protocol === 'file:'
+        ? '请运行「启动游戏.command」，或通过本地静态服务器打开项目。'
+        : '请确认可访问 cdn.jsdelivr.net，然后刷新重试。详细原因可在浏览器控制台查看。';
+      console.error(error);
+    });
+  </script>
+</body>
+</html>

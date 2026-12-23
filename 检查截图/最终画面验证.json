@@ -1,0 +1,86 @@
+{
+  "orbit": {
+    "phase": "ORBIT",
+    "stage": 1,
+    "time": 324.29166666653606,
+    "altitude": 111457.00605072209,
+    "speed": 2009.7637277827434,
+    "pitch": 179.16600759193201,
+    "periapsis": 90000.01467607252,
+    "apoapsis": 142860.7754767537,
+    "fuel": [
+      0,
+      76007.52976413052
+    ],
+    "q": 0,
+    "maxQ": 31748.736715313255,
+    "fps": 60,
+    "cameraMode": 2,
+    "timeScale": 1,
+    "triangles": 62158,
+    "drawCalls": 263,
+    "geometries": 45,
+    "textures": 25,
+    "particleBudget": 3900,
+    "pixelRatio": 1
+  },
+  "performanceSamples": {
+    "frames": 180,
+    "averageFPS": 60.24298001959189,
+    "p95FrameMs": 17.400000005960464
+  },
+  "memory": {
+    "before": {
+      "phase": "READY",
+      "stage": 0,
+      "time": 0,
+      "altitude": 6,
+      "speed": 0,
+      "pitch": 0,
+      "periapsis": -500000,
+      "apoapsis": null,
+      "fuel": [
+        380000,
+        100000
+      ],
+      "q": 0,
+      "maxQ": 0,
+      "fps": 60,
+      "cameraMode": 0,
+      "timeScale": 1,
+      "triangles": 55406,
+      "drawCalls": 231,
+      "geometries": 45,
+      "textures": 25,
+      "particleBudget": 3900,
+      "pixelRatio": 1
+    },
+    "after": {
+      "phase": "READY",
+      "stage": 0,
+      "time": 0,
+      "altitude": 6,
+      "speed": 0,
+      "pitch": 0,
+      "periapsis": -500000,
+      "apoapsis": null,
+      "fuel": [
+        380000,
+        100000
+      ],
+      "q": 0,
+      "maxQ": 0,
+      "fps": 60,
+      "cameraMode": 0,
+      "timeScale": 1,
+      "triangles": 74868,
+      "drawCalls": 368,
+      "geometries": 45,
+      "textures": 25,
+      "particleBudget": 3900,
+      "pixelRatio": 1
+    }
+  },
+  "errors": [],
+  "badRequests": []
+}
